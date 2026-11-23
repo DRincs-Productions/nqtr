@@ -46,8 +46,6 @@ NQTR provides the following features (the order is important):
 
 NQTR ships a set of [Agent Skills](https://www.skills.sh/) that teach AI coding assistants how to correctly use each part of the library. When a project uses Pixi’VN with ink, the skills prefer ink (hashtag commands such as `# enter room`, `# wait`, `# start quest`) over TypeScript labels.
 
-> In LM Studio Bionic, ask the agent to install skills from `https://github.com/DRincs-Productions/nqtr`, or add the skill files in **Settings → Skills**. To reuse skills installed for Codex or Claude Code, enable **Settings → Skills → Use skills found in other apps**.
-
 **Codex**:
 
 ```npm
@@ -60,10 +58,10 @@ npx skills@latest add DRincs-Productions/nqtr@latest --skill '*' --agent codex -
 npx skills@latest add DRincs-Productions/nqtr@latest --skill '*' --agent claude-code -g -y
 ```
 
-**Other agents**:
+**Other agents (Universal)**:
 
 ```npm
-npx skills@latest add DRincs-Productions/nqtr@latest --all -y
+npx skills@latest add DRincs-Productions/nqtr@latest --skill '*' --agent universal -g -y
 ```
 
 Available skills:
