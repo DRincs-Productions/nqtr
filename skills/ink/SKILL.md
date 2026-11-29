@@ -87,6 +87,19 @@ alice: Can you order me a book from the PC?
 
 Do not declare `VAR aliceQuest_started` in ink; the value comes from NQTR. Failing a quest has no hashtag command: set `quest.failed = true` in TypeScript (or from a custom hashtag command, see `pixi-vn-ink-hashtag-commands`).
 
+## Check your work
+
+- **Ids:** take room, activity, commitment and quest ids from the generated `nqtr.keys.gen.ts` (see
+  **nqtr**) instead of guessing them. Passing those arrays to `createNqtrHandler({ roomIds, ... })`
+  makes a command with a wrong id fail validation (reported by the checks below) instead of being
+  silently skipped with a `Room x not found` warning while playing.
+- **Dev server:** NQTR commands are hashtag commands, so the `pixi-vn-ink` checks apply: unknown or
+  malformed commands are logged with `(pixi-vn-ink)` in the `npm run dev`/`npm run build` output, and
+  `GET /__pixi-vn-ink/hashtag-commands` lists the registered NQTR commands with their validation — see
+  "Check your work with the Vite dev server" in the `pixi-vn-ink` skill.
+- **Runtime:** play the knot and check the result with `window.nqtr` (`getCurrentRoom()`,
+  `getRoutine()`, `getQuests()`) and `window.pixiVN` — see [nqtr-testing](../testing/SKILL.md).
+
 ## Not available from ink
 
 Creating/registering entities, `timeTracker.initialize`, `navigator` queries beyond `enter room`, `quest.advanceIfCompleted`, hiding/disabling entities, `timeTracker.isWeekend`/`currentTimeSlot`. Do these in TypeScript, or expose them with a custom hashtag command / external function.

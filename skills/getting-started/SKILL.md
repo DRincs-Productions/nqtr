@@ -1,13 +1,21 @@
 ---
 name: nqtr
-description: Index and entry point of the NQTR skill set — start here for any task on a project using @drincs/nqtr (Navigation Quest Time Routine), then follow the skill map to the right skill (navigation, time, activity, routine, quest, ink). Use when installing/configuring @drincs/nqtr, wiring vitePluginNqtr, overriding OnRunProps or the *Interface types in nqtr.d.ts, writing custom Room/Location/Map/Activity/Commitment/Quest classes, or deciding whether to write NQTR logic in ink or TypeScript.
+description: Index and entry point of the NQTR skill set — start here for any task on a project using @drincs/nqtr (Navigation Quest Time Routine), then follow the skill map to the right skill (navigation, time, activity, routine, quest, ink, testing, migration). Explains how to find the rooms, locations, maps, activities, commitments and quests a game already has (generated nqtr.keys.gen.ts, Vite dev server) and how to play and inspect the running game through the window.nqtr and window.pixiVN testing bridges, plus registration rules, the ink-first rule and common pitfalls. Installation, createNqtrHandler, vitePluginNqtr, OnRunProps/nqtr.d.ts and custom classes are in its setup.md file.
 ---
 
-# NQTR skill index and getting started
+# NQTR skill index
 
 Official docs: [pixi-vn.com/nqtr](https://pixi-vn.com/nqtr). Machine-readable index of every Pixi'VN doc page: [pixi-vn.com/llms.txt](https://pixi-vn.com/llms.txt). Exact signatures and types: [jsdocs.pixi-vn.com/nqtr](https://jsdocs.pixi-vn.com/nqtr).
 
 NQTR (Navigation Quest Time Routine) is an extension for `@drincs/pixi-vn` that adds navigation (rooms/locations/maps), a time system, activities, routines (character commitments) and quests.
+
+## Assume a project created with `npm create pixi-vn@latest`
+
+Every template already includes NQTR (`npm create pixi-vn@latest add quest-system` adds it to an
+existing template): `createNqtrHandler`, `vitePluginNqtr`, `nqtr.d.ts` and the custom classes in
+`models/` are in place, and the project usually ships its own `AGENTS.md`/README describing its
+folders — **read that first** and don't re-wire what's there. Read **`setup.md`** (in this skill folder)
+only to add NQTR to an existing project or change its configuration.
 
 ## Rule: prefer ink when Pixi'VN is installed and configured
 
@@ -19,13 +27,16 @@ Use TypeScript only for what ink cannot express: defining/registering rooms, loc
 
 | Task | Skill |
 | --- | --- |
-| Install/configure NQTR, Vite plugin, `OnRunProps`, `nqtr.d.ts`, custom classes overview | **nqtr** (this skill) |
+| Which ids exist, playing and inspecting the running game, registration, common pitfalls | **nqtr** (this skill) |
+| Install NQTR, `createNqtrHandler`, `vitePluginNqtr`, `OnRunProps`, `nqtr.d.ts`, custom classes | [`setup.md`](setup.md) in this skill |
 | Any NQTR command or variable from `.ink` files | [nqtr-ink](../ink/SKILL.md) |
 | Rooms, locations, maps, `navigator.currentRoom` | [nqtr-navigation](../navigation/SKILL.md) |
 | Date/time, time slots, `wait`, weekends | [nqtr-time](../time/SKILL.md) |
 | Player actions linked to rooms/locations/maps | [nqtr-activity](../activity/SKILL.md) |
 | Characters' schedules (where an NPC is at a given time) | [nqtr-routine](../routine/SKILL.md) |
 | Quests, stages, start/continue/fail, quest state queries | [nqtr-quest](../quest/SKILL.md) |
+| Drive/inspect NQTR from a browser script or AI agent (`window.nqtr`) | [nqtr-testing](../testing/SKILL.md) |
+| Upgrade NQTR to a newer version, fix a breaking-change error | [nqtr-migration](../migration/SKILL.md) |
 
 ### Companion skill sets
 
@@ -34,17 +45,52 @@ Use TypeScript only for what ink cannot express: defining/registering rooms, loc
 
 Install all of them together when working on an ink project.
 
-## Installation
+## Find what the game already has
 
-New project: use a template (`npm create pixi-vn@latest`); all templates already include NQTR. Existing project:
+Before referencing a room, activity, commitment or quest, get the ids that exist instead of grepping
+the project for `new RoomBaseModel`/`RegisteredRooms.add`:
 
-```bash
-npm install @drincs/nqtr
-```
+1. **The generated id file** — `vitePluginNqtr`'s `typeFilePath` (usually `src/nqtr.keys.gen.ts`, check
+   `vite.config.ts`). Regenerated on every dev start and content change, it exports
+   `nqtrActivityIds`, `nqtrCommitmentIds`, `nqtrLocationIds`, `nqtrMapIds`, `nqtrQuestIds` and
+   `nqtrRoomIds` (plus `*Enum` objects) and narrows `RoomIdType`, `ActivityIdType`, ... so a wrong id is a
+   type error. One file read gives you every id; `tsc` tells you if you used a wrong one.
+2. **The core Vite dev-server endpoints** — NQTR's plugin has no endpoints of its own, but the core
+   `vitePluginPixivn` exposes `GET /__pixi-vn/labels` and `GET /__pixi-vn/characters` (labels an
+   activity or quest stage jumps to, characters a commitment refers to), and with ink
+   `GET /__pixi-vn-ink/hashtag-commands` lists the registered NQTR hashtag commands with their
+   validation — see the core `pixi-vn` and `pixi-vn-ink` skills.
+3. **The running game** — `window.nqtr.getRooms()`, `getActivities()`, `getCommitments()`,
+   `getQuests()` (next section) return every registered object, active or not.
 
-Peer dependencies: `@drincs/pixi-vn`; optional `@drincs/pixi-vn-ink` (ink integration), `vite` (plugin), `zod`.
+## Play and inspect the running game: testing bridges
 
-Package entry points: `@drincs/nqtr` (classes, registries, `navigator`, `timeTracker`, `routine`), `@drincs/nqtr/ink`, `@drincs/nqtr/vite`, plus `@drincs/nqtr/handlers` and `@drincs/nqtr/registries`.
+Don't judge an NQTR change from the code alone: play it. In development two bridges are on `window`,
+and are meant for browser automation and AI agents (with the Chrome DevTools MCP server if available:
+`evaluate_script`, plus `take_screenshot` and `list_console_messages`):
+
+- **`window.nqtr`** — NQTR's own bridge (`testing.enable()` from `@drincs/nqtr`, which templates call
+  in development; it isn't enabled automatically by the Vite plugin):
+
+  ```js
+  window.nqtr.getCurrentRoom()?.id;         // where the player is
+  window.nqtr.getRoutine().map((c) => c.id); // commitments active right now
+  await window.nqtr.goToRoom("mc_room");
+  await window.nqtr.increaseTime(2);         // or increaseDate(days, hour)
+  await window.nqtr.runActivity("order_product");
+  await window.nqtr.startQuest("aliceQuest"); // continueQuest(id)
+  ```
+
+  Unknown ids reject with an error. Returned objects can contain functions or cycles: read the fields
+  you need (`.id`, `.name`, ...) instead of returning whole objects from `evaluate_script`.
+- **`window.pixiVN`** — the core `Game.testing` bridge: dialogue and choices of the label an activity or
+  quest started (`getState()`, `continue()`, `selectChoice(i)`), storage, errors. See the core
+  `pixi-vn-testing` skill.
+
+A typical check: `goToRoom` → `getCurrentRoom()`/`getRoutine()` to see who is there →
+`runActivity`/`runCommitment` → drive the resulting narration with `window.pixiVN` → read storage or
+`getQuests()` to confirm the effect. Full API and the React template integration:
+[nqtr-testing](../testing/SKILL.md).
 
 ## Registration is mandatory
 
@@ -61,72 +107,14 @@ Every entity must be added to its registry or it is not saved/found in the game:
 
 Each registry also has `get(id)` and `values()`. Ids are plain strings; ink refers to entities by id, so keep ids stable and ink-friendly (`mc_room`, `aliceQuest`).
 
-## Ink integration
-
-Register the hashtag commands once at startup, together with the other ink setup:
-
-```ts title="utils/ink-utility.ts"
-import { createNqtrHandler } from "@drincs/nqtr/ink";
-
-export function initializeInk() {
-    createNqtrHandler(); // nqtrHandler() is the deprecated alias
-    // ...
-}
-```
-
-Options (`NqtrHandlerOptions`): `timeConverter`, `dateConverter`, `wait`, and the id lists `activityIds`, `commitmentIds`, `questIds`, `roomIds` (validate ids in hashtag commands at runtime). Full command list in [nqtr-ink](../ink/SKILL.md).
-
-## Vite plugin: typed ids
-
-`vitePluginNqtr` executes the content modules and writes a file with `as const` id arrays and `declare module "@drincs/nqtr/registries"` augmentations, so `RoomIdType`, `ActivityIdType`, ... become unions of the real ids.
-
-```ts title="vite.config.ts"
-import { vitePluginNqtr } from "@drincs/nqtr/vite";
-import { vitePluginPixivn } from "@drincs/pixi-vn/vite";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [
-        vitePluginPixivn({ content: "./src/content/index.ts" }),
-        vitePluginNqtr({ typeFilePath: "./src/nqtr.keys.gen.ts" }),
-    ],
-});
-```
-
-With `vitePluginPixivn` in the same config, NQTR piggy-backs on its content loading. Standalone, pass globs: `activities`, `commitments`, `locations`, `maps`, `quests`, `rooms`. Include the generated file in the TS compilation and pass its arrays to `createNqtrHandler({ roomIds: nqtrRoomIds, ... })` for validated ink commands. The generated file is excluded from HMR; do not edit it by hand.
-
-## `OnRunProps` and `nqtr.d.ts`
-
-Callbacks (`onRun`, `onStart`, `onContinue`, ...) receive an `OnRunProps` object. Override the interface in a `.d.ts` to expose your own helpers (all templates already do):
-
-```ts title="nqtr.d.ts"
-import type { StepLabelProps } from "@drincs/pixi-vn";
-
-declare module "@drincs/nqtr" {
-    interface OnRunProps extends StepLabelProps {
-        navigate: (opts: { to: string }) => Promise<void>;
-    }
-}
-```
-
-Pass the received `props` on to `narration.jump(label, props)` / `quest.start(props)`.
-
-## Custom classes
-
-Templates define `Room`, `Location`, `Map`, `Activity`, `Commitment`, `Quest` in `models/`. The pattern, used by every entity:
-
-1. Extend the `*StoredClass` (`RoomStoredClass`, `LocationStoredClass`, `MapStoredClass`, `ActivityStoredClass`, `CommitmentStoredClass`, `QuestStoredClass`) and implement the matching `*Interface`.
-2. Augment the interface in `nqtr.d.ts` (`declare module "@drincs/nqtr" { interface RoomInterface { ... } }`) with the extra properties (`name`, `sprite`, `icon`, `disabled`, `hidden`, ...).
-3. Persist mutable properties with `this.getStorageProperty<T>(key)` / `this.setStorageProperty(key, value)` in getters/setters, so they survive save/load.
-
-Use the `*BaseModel` classes directly only for quick prototypes. Per-entity examples are in the matching skill.
-
 ## Common pitfalls
 
 - Forgetting `Registered*.add(...)`: the entity is neither saved nor reachable from ink.
 - Referencing an id in ink that is not registered: the handler logs a warning (`Room x not found`) and does nothing; with the id lists/Vite plugin it fails validation instead.
 - Initialization-time links (`activities: [...]`, `routine: [...]` in the constructor) are not saved, runtime links (`addActivity`/`addCommitment`) are. See [nqtr-activity](../activity/SKILL.md) and [nqtr-routine](../routine/SKILL.md).
 
-## AI-driven testing
+## Related
 
-For the opt-in browser bridge and React query refresh integration, read `../testing/SKILL.md`.
+- `setup.md` (in this skill folder) — installation, ink handler, Vite plugin, `OnRunProps`, custom classes.
+- [nqtr-testing](../testing/SKILL.md) — the full `window.nqtr` testing bridge.
+- The core `pixi-vn` skill set (entry point `pixi-vn`) — `Game.testing` (`window.pixiVN`) and the core Vite endpoints.

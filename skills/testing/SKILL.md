@@ -1,6 +1,6 @@
 ---
 name: nqtr-testing
-description: Drive and inspect NQTR games from browser automation through the opt-in testing bridge, and connect application actions with awaited UI query refresh.
+description: Use when an AI agent or a browser script needs to play-test or inspect a running NQTR game — moving between rooms, advancing time, running activities and commitments, starting/continuing quests and reading rooms/routine/quests — through the opt-in window.nqtr testing bridge (testing.enable/setProps/setActions), alongside the core window.pixiVN bridge, and when wiring that bridge to a React template's awaited UI refresh.
 ---
 
 # NQTR testing bridge
@@ -64,3 +64,17 @@ room events run through the existing screen effect and may outlive the action:
 inspect narration and loading state before issuing the next action.
 
 `wait` and `sleep` are intentionally not testing actions.
+
+## Together with the core bridge
+
+`window.nqtr` only covers NQTR. The narration an activity, commitment or quest starts is driven
+through the core `Game.testing` bridge, `window.pixiVN` (`getState()`, `continue()`,
+`selectChoice(i)`, `storage`, `errors`) — see the core `pixi-vn-testing` skill. A typical check:
+`goToRoom` → `getCurrentRoom()`/`getRoutine()` → `runActivity` → drive the dialogue with
+`window.pixiVN` until `getState()` shows no open label → read storage or the quest state.
+
+## Related skills
+
+- **nqtr** — finding the ids that exist (`nqtr.keys.gen.ts`) before calling these actions.
+- **nqtr-quest**, **nqtr-activity**, **nqtr-routine**, **nqtr-time** — what each action does.
+- The core `pixi-vn-testing` skill — `window.pixiVN`.
