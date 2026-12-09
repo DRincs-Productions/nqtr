@@ -61,7 +61,7 @@ export default class RoomBaseModel extends RoomStoredClass {
     get disabled(): boolean {
         const value = this.getStorageProperty<boolean>("disabled") || this.defaultDisabled;
         if (typeof value === "string") {
-            return storage.getFlag(value);
+            return storage.flags.get(value);
         }
         return value;
     }
@@ -76,7 +76,7 @@ export default class RoomBaseModel extends RoomStoredClass {
     get hidden(): boolean {
         const value = this.getStorageProperty<boolean>("hidden") || this.defaultHidden;
         if (typeof value === "string") {
-            return storage.getFlag(value);
+            return storage.flags.get(value);
         }
         return value;
     }

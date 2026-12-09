@@ -81,7 +81,7 @@ export default class StageBaseModel extends StageStoredClass {
             return true;
         }
         if (this.flags.length > 0) {
-            if (!this.flags.every((flag) => storage.getFlag(flag.flag))) {
+            if (!this.flags.every((flag) => storage.flags.get(flag.flag))) {
                 return false;
             }
             return true;
@@ -94,7 +94,7 @@ export default class StageBaseModel extends StageStoredClass {
     override get canStart(): boolean {
         if (
             this.flagsRequired.length > 0 &&
-            !this.flagsRequired.every((flag) => storage.getFlag(flag.flag))
+            !this.flagsRequired.every((flag) => storage.flags.get(flag.flag))
         ) {
             return false;
         }

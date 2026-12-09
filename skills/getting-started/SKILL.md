@@ -21,7 +21,7 @@ only to add NQTR to an existing project or change its configuration.
 
 If the project depends on `@drincs/pixi-vn` **and** is configured for ink (`@drincs/pixi-vn-ink` installed, `.ink` files in use, or the template's *Ink + TypeScript* option), write every story-side interaction with NQTR **in ink** (hashtag commands and quest variables, see [nqtr-ink](../ink/SKILL.md)) instead of TypeScript labels. Typical examples: `# enter room`, `# set time`, `# wait`, `# add activity ... in ...`, `# add routine ... in ...`, `# start quest`, `# continue quest`, and `{questId_started}` conditions.
 
-Use TypeScript only for what ink cannot express: defining/registering rooms, locations, maps, activities, commitments and quests, `timeTracker.initialize`, custom classes, `OnRunProps`. When the project has no ink setup, use the TypeScript API each skill documents. When unsure, check `package.json` and whether `createNqtrHandler`/`nqtrHandler` is already called.
+Use TypeScript only for what ink cannot express: defining/registering rooms, locations, maps, activities, commitments and quests, `timeTracker.initialize`, custom classes, `OnRunProps`. When the project has no ink setup, use the TypeScript API each skill documents. When unsure, check `package.json` and whether `createNqtrHandler` is already called.
 
 ## Skill map: which skill to load
 

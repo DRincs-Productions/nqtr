@@ -1,1 +1,1 @@
-export { createNqtrHandler, nqtrHandler } from "@/ink/nqtrHandler";
+export { createNqtrHandler } from "@/ink/nqtrHandler";

@@ -489,10 +489,3 @@ export function createNqtrHandler(options: NqtrHandlerOptions = {}): void {
             },
         );
 }
-
-/**
- * @deprecated Use {@link createNqtrHandler} instead.
- */
-export function nqtrHandler(options?: NqtrHandlerOptions): void {
-    createNqtrHandler(options);
-}

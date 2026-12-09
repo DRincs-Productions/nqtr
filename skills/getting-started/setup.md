@@ -25,7 +25,7 @@ Register the hashtag commands once at startup, together with the other ink setup
 import { createNqtrHandler } from "@drincs/nqtr/ink";
 
 export function initializeInk() {
-    createNqtrHandler(); // nqtrHandler() is the deprecated alias
+    createNqtrHandler();
     // ...
 }
 ```

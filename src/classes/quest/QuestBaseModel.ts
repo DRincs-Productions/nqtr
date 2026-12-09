@@ -5,7 +5,7 @@ export default class QuestBaseModel extends QuestStoredClass {
     constructor(id: string, stages: StageInterface[], props: QuestProps) {
         super(id, stages, {
             onStart: props.onStart,
-            onContinue: props.onContinue || props.onNextStage,
+            onContinue: props.onContinue,
         });
         this._name = props.name || "";
         this._description = props.description || "";

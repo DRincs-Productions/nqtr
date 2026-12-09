@@ -18,9 +18,8 @@ latest", or a developer hits an error that looks like a removed/changed NQTR API
 2. In the table below, read **only** the files whose target version is newer than the installed one
    and not newer than the target, from the oldest to the newest — most changes don't apply unless a
    project is crossing that specific boundary.
-3. Versions not listed have no breaking changes. Some releases still deprecate APIs without breaking
-   them (e.g. `nqtrHandler()` is now an alias of `createNqtrHandler()`): prefer the current names
-   documented in the other NQTR skills.
+3. Versions not listed have no breaking changes. Some releases deprecate APIs before a later one
+   removes them: prefer the current names documented in the other NQTR skills.
 
 ## Breaking changes by version
 
@@ -29,6 +28,7 @@ Each file is in this skill folder and contains the before/after code for that up
 | Upgrading to | What changed | File |
 | --- | --- | --- |
 | v0.8.0 | Routines are defined in the room (`routine` option, `room.addCommitment`) instead of passing the room to the commitment; `isActive` became a method; temporary commitments in old saves need converting | [`v0.8.0.md`](v0.8.0.md) |
+| v1.2.0 | Requires `@drincs/pixi-vn` >= 1.10.0 (and `@drincs/pixi-vn-ink` >= 1.5.0); removed the deprecated `nqtrHandler()`, quest `onNextStage`, `goNext()`, `goNextIfCompleted()`, `forceGoNext()` | [`v1.2.0.md`](v1.2.0.md) |
 
 ## Related skills
 

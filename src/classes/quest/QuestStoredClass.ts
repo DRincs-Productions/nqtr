@@ -12,10 +12,6 @@ export interface QuestStoredClassProps {
      */
     onStart?: OnRunEvent<QuestInterface>;
     /**
-     * @deprecated Use {@link onContinue} instead.
-     */
-    onNextStage?: OnRunEvent<QuestInterface>;
-    /**
      * The function that will be executed when a stage end in the quest.
      */
     onContinue?: OnRunEvent<QuestInterface>;
@@ -33,7 +29,7 @@ export default class QuestStoredClass
     ) {
         super(QUEST_CATEGORY, id);
         this._onStart = props.onStart;
-        this._onContinue = props.onContinue || props.onNextStage;
+        this._onContinue = props.onContinue;
     }
 
     get stages(): StageInterface[] {
@@ -92,9 +88,6 @@ export default class QuestStoredClass
     get onContinue(): undefined | OnRunEvent<QuestInterface> {
         return this._onContinue;
     }
-    get onNextStage(): undefined | OnRunEvent<QuestInterface> {
-        return this._onContinue;
-    }
 
     async start(props: OnRunProps): Promise<void> {
         if (this.started) {
@@ -115,12 +108,6 @@ export default class QuestStoredClass
         }
     }
 
-    /**
-     * @deprecated Use {@link advanceIfCompleted} instead.
-     */
-    async goNextIfCompleted(props: OnRunProps): Promise<boolean> {
-        return await this.advanceIfCompleted(props);
-    }
     async advanceIfCompleted(props: OnRunProps): Promise<boolean> {
         if (!this.inProgress) {
             return false;
@@ -136,12 +123,6 @@ export default class QuestStoredClass
         return false;
     }
 
-    /**
-     * @deprecated Use {@link continue} instead.
-     */
-    async goNext(props: OnRunProps): Promise<boolean> {
-        return await this.continue(props);
-    }
     async continue(props: OnRunProps): Promise<boolean> {
         const currentStage = this.currentStage;
         if (!currentStage) {
@@ -152,12 +133,6 @@ export default class QuestStoredClass
         return await this.advanceUnconditionally(props);
     }
 
-    /**
-     * @deprecated Use {@link advanceUnconditionally} instead.
-     */
-    async forceGoNext(props: OnRunProps): Promise<boolean> {
-        return await this.advanceUnconditionally(props);
-    }
     async advanceUnconditionally(props: OnRunProps): Promise<boolean> {
         if (!this.inProgress) {
             console.warn(`[NQTR] Quest ${this.id} is not in progress`);
