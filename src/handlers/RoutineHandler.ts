@@ -4,18 +4,11 @@ import type {
     CommitmentInterface,
     RoutineHandlerInterface,
 } from "@/interface";
+import { nqtrState, type StoredCommitment } from "@/handlers/state";
 import { logger } from "@/utils/log-utility";
 import { fixedCommitments, RegisteredCommitments } from "@drincs/nqtr/registries";
 import type { CharacterIdType, CharacterInterface } from "@drincs/pixi-vn";
-import { PixiError } from "@drincs/pixi-vn/core";
-import { storage } from "@drincs/pixi-vn/storage";
 
-interface StoredCommitment extends ActiveScheduling {
-    id: string;
-    roomId: string;
-}
-
-const TEMPORARY_COMMITMENT_CATEGORY_MEMORY_KEY = "___nqtr-temporary_commitment___";
 export default class RoutineHandler implements RoutineHandlerInterface {
     /**
      * Get the temporary commitments by its id.
@@ -24,24 +17,7 @@ export default class RoutineHandler implements RoutineHandlerInterface {
     private get temporaryRoutine(): {
         [commitmentId: string]: StoredCommitment;
     } {
-        const commitments = storage.get(TEMPORARY_COMMITMENT_CATEGORY_MEMORY_KEY) as
-            | string[]
-            | {
-                  [commitmentId: string]: StoredCommitment;
-              };
-        if (!commitments) {
-            return {};
-        } else if (Array.isArray(commitments)) {
-            if (commitments.length > 0) {
-                throw new PixiError(
-                    "obsolete_save",
-                    `The save you loaded is not compatible with the current version of NQTR. Please delete the save and start a new game.`,
-                );
-            }
-            return {};
-        }
-
-        return commitments;
+        return { ...nqtrState.temporaryCommitments };
     }
 
     get commitmentsIds(): string[] {
@@ -68,7 +44,7 @@ export default class RoutineHandler implements RoutineHandlerInterface {
                 ...options,
             };
         });
-        storage.set(TEMPORARY_COMMITMENT_CATEGORY_MEMORY_KEY, temporaryRoutine as any);
+        nqtrState.temporaryCommitments = temporaryRoutine;
     }
 
     find(id: string): CommitmentInterface | undefined {
@@ -89,7 +65,7 @@ export default class RoutineHandler implements RoutineHandlerInterface {
                 `The commitment ${commitment} was not found in the temporary routine, so it will be ignored. If you want to remove a fixed commitment, you can add it to the temporary routine with a same character.`,
             );
         }
-        storage.set(TEMPORARY_COMMITMENT_CATEGORY_MEMORY_KEY, temporaryRoutine as any);
+        nqtrState.temporaryCommitments = temporaryRoutine;
     }
 
     clearExpiredRoutine() {

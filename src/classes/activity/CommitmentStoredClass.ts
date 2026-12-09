@@ -1,20 +1,16 @@
 import ActivityStoredClass from "@/classes/activity/ActivityStoredClass";
-import { CURRENT_ROOM_MEMORY_KEY, TIME_DATA_KEY } from "@/constants";
-import { getLastEvent } from "@/functions/tracking-changes";
 import type { CommitmentInterface } from "@/interface";
 import type { CommitmentBaseInternalInterface } from "@/interface/activity/CommitmentInterface";
 import type DateSchedulingInterface from "@/interface/DateSchedulingInterface";
 import type TimeSchedulingInterface from "@/interface/TimeSchedulingInterface";
 import type { ExecutionType } from "@/types";
 import type { OnRunEvent, OnRunProps } from "@/types/OnRunEvent";
-import type TimeDataType from "@/types/TimeDataType";
-import { navigator, routine } from "@drincs/nqtr/handlers";
+import { navigator, nqtrState, routine } from "@drincs/nqtr/handlers";
 import {
     RegisteredCharacters,
     type CharacterIdType,
     type CharacterInterface,
 } from "@drincs/pixi-vn/characters";
-import { storage } from "@drincs/pixi-vn/storage";
 
 export interface CommitmentStoredClassProps {
     /**
@@ -89,18 +85,25 @@ export default class CommitmentStoredClass
         if (!currentRoom || this.executionType !== "automatic") {
             return await super.addTempHistoryItem();
         }
-        const lastEvent = getLastEvent();
+        // Record the history step with the state before the change that started this commitment.
+        const lastEvent = nqtrState.lastEvent;
         switch (lastEvent?.type) {
             case "editroom":
-                storage.set(CURRENT_ROOM_MEMORY_KEY, lastEvent.prev);
-                await super.addTempHistoryItem();
-                storage.set(CURRENT_ROOM_MEMORY_KEY, currentRoom.id);
+                nqtrState.currentRoomId = lastEvent.prev;
+                try {
+                    await super.addTempHistoryItem();
+                } finally {
+                    nqtrState.currentRoomId = currentRoom.id;
+                }
                 break;
             case "edittime": {
-                const currentTime = storage.get<TimeDataType>(TIME_DATA_KEY) || {};
-                storage.set(TIME_DATA_KEY, lastEvent.prev);
-                await super.addTempHistoryItem();
-                storage.set(TIME_DATA_KEY, currentTime);
+                const currentTime = nqtrState.time;
+                nqtrState.time = lastEvent.prev;
+                try {
+                    await super.addTempHistoryItem();
+                } finally {
+                    nqtrState.time = currentTime;
+                }
                 break;
             }
         }

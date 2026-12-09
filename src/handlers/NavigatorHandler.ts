@@ -1,5 +1,3 @@
-import { CURRENT_ROOM_MEMORY_KEY } from "@/constants";
-import { setLastEvent } from "@/functions/tracking-changes";
 import type {
     LocationInterface,
     MapInterface,
@@ -8,8 +6,8 @@ import type {
     RoomInterface,
 } from "@/interface";
 import { logger } from "@/utils/log-utility";
+import { nqtrState } from "@/handlers/state";
 import { RegisteredLocations, RegisteredMaps, RegisteredRooms } from "@drincs/nqtr/registries";
-import { storage } from "@drincs/pixi-vn/storage";
 
 export default class NavigatorHandler implements NavigatorHandlerInterface {
     get rooms() {
@@ -22,7 +20,7 @@ export default class NavigatorHandler implements NavigatorHandlerInterface {
         return RegisteredMaps.values();
     }
     get currentRoomId(): string | undefined {
-        return storage.get<string>(CURRENT_ROOM_MEMORY_KEY);
+        return nqtrState.currentRoomId;
     }
     get currentRoom(): RoomInterface | undefined {
         const roomId = this.currentRoomId;
@@ -46,17 +44,17 @@ export default class NavigatorHandler implements NavigatorHandlerInterface {
             logger.error(`The room ${room} is not registered, so it can't be set as current room`);
             return;
         }
-        const prevRoom = storage.get<string>(CURRENT_ROOM_MEMORY_KEY);
+        const prevRoom = nqtrState.currentRoomId;
         if (prevRoom === room) {
             return;
         }
 
-        setLastEvent({
+        nqtrState.lastEvent = {
             type: "editroom",
             prev: prevRoom,
             value: room,
-        });
-        storage.set(CURRENT_ROOM_MEMORY_KEY, room);
+        };
+        nqtrState.currentRoomId = room;
     }
     get currentLocation(): LocationInterface | undefined {
         return this.currentRoom?.location;

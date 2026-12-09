@@ -31,3 +31,5 @@ const routine: RoutineHandlerInterface = new RoutineHandler();
 const questsNotebook: QuestHandlerInterface = new QuestHandler();
 
 export { navigator, questsNotebook, routine, timeTracker };
+export { nqtrState } from "@/handlers/state";
+export type { NqtrGameState, StoredCommitment } from "@/handlers/state";

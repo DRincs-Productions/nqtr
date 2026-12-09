@@ -1,10 +1,7 @@
 import type { TimeHandlerInterface } from "@/interface";
-import { TIME_DATA_KEY } from "@/constants";
-import { setLastEvent } from "@/functions/tracking-changes";
+import { nqtrState } from "@/handlers/state";
 import TimeHandlerSettings from "@/handlers/TimeHandlerSettings";
-import type TimeDataType from "@/types/TimeDataType";
 import type { TimeSettings, TimeSlotInterface } from "@/types/TimeSettings";
-import { storage } from "@drincs/pixi-vn/storage";
 
 export default class TimeHandler implements TimeHandlerInterface {
     initialize(settings: TimeSettings) {
@@ -54,48 +51,48 @@ export default class TimeHandler implements TimeHandlerInterface {
     }
 
     get currentTime(): number {
-        const data = storage.get<TimeDataType>(TIME_DATA_KEY) || {};
+        const data = nqtrState.time;
         if (Object.hasOwn(data, "currentTime") && typeof data.currentTime === "number") {
             return data.currentTime;
         }
         return this.dayStartTime;
     }
     set currentTime(value: number | undefined) {
-        const prev = storage.get<TimeDataType>(TIME_DATA_KEY) || {};
+        const prev = nqtrState.time;
         const data = { ...prev };
         if (typeof value === "number") {
             data.currentTime = value;
         } else {
             delete data.currentTime;
         }
-        setLastEvent({
+        nqtrState.lastEvent = {
             type: "edittime",
             prev: prev,
             value: data,
-        });
-        storage.set(TIME_DATA_KEY, data);
+        };
+        nqtrState.time = data;
     }
     get currentDate(): number {
-        const data = storage.get<TimeDataType>(TIME_DATA_KEY) || {};
+        const data = nqtrState.time;
         if (Object.hasOwn(data, "currentDate") && typeof data.currentDate === "number") {
             return data.currentDate;
         }
         return 0;
     }
     set currentDate(value: number | undefined) {
-        const prev = storage.get<TimeDataType>(TIME_DATA_KEY) || {};
+        const prev = nqtrState.time;
         const data = { ...prev };
         if (typeof value === "number") {
             data.currentDate = value;
         } else {
             delete data.currentDate;
         }
-        setLastEvent({
+        nqtrState.lastEvent = {
             type: "edittime",
             prev: prev,
             value: data,
-        });
-        storage.set(TIME_DATA_KEY, data);
+        };
+        nqtrState.time = data;
     }
     get isWeekend(): boolean {
         return this.currentWeekDayNumber >= this.weekendStartDay;
