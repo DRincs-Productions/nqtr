@@ -83,7 +83,7 @@
     "@drincs/pixi-vn-ink": "^1.5.0",
     "@drincs/pixi-vn-json": "^1.17.0",
     "@types/node": "^26.6.5",
-    "jsdom": "^27.4.0",
+    "jsdom": "^31.0.1",
     "ts-node": "^10.9.2",
     "tsup": "^9.0.0",
     "typedoc": "^0.28.20",
