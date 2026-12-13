@@ -56,12 +56,13 @@ npx skills@latest add DRincs-Productions/nqtr@latest --skill '*' --agent univers
 
 Available skills:
 
-- `getting-started` (skill `nqtr`) — the index of the skill set: skill map, installation, registries, the Vite plugin, `OnRunProps`, custom classes
-- `ink` — every NQTR hashtag command and quest variable for `.ink` files
-- `navigation` — rooms, locations, maps and `navigator`
-- `time` — `timeTracker`, time slots, `wait`
-- `activity` — player actions linked to rooms
-- `routine` — character commitments (schedules)
-- `quest` — quests, stages and state queries
-
-Install them together with the [Pixi’VN](https://github.com/DRincs-Productions/pixi-vn) and [Pixi’VN ink](https://github.com/DRincs-Productions/pixi-vn-ink) skills.
+- [nqtr](skills/getting-started/SKILL.md) — the index of the skill set: skill map, installation, registries,
+  the Vite plugin, `OnRunProps`, custom classes.
+- [nqtr-ink](skills/ink/SKILL.md) — every NQTR hashtag command and quest variable for `.ink` files.
+- [nqtr-navigation](skills/navigation/SKILL.md) — rooms, locations, maps and `navigator`.
+- [nqtr-time](skills/time/SKILL.md) — `timeTracker`, time slots, `wait`.
+- [nqtr-activity](skills/activity/SKILL.md) — player actions linked to rooms.
+- [nqtr-routine](skills/routine/SKILL.md) — character commitments (schedules).
+- [nqtr-quest](skills/quest/SKILL.md) — quests, stages and state queries.
+- [nqtr-testing](skills/testing/SKILL.md) — play-testing a running game through the `window.nqtr` testing bridge.
+- [nqtr-migration](skills/migration/SKILL.md) — breaking changes between versions, with before/after code.
