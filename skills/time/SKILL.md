@@ -14,7 +14,7 @@ that file instead of adding a second call.
 
 ## Initialize (TypeScript, once at startup)
 
-```ts title="main.ts"
+```ts title="content/time-data.ts"
 import { timeTracker } from "@drincs/nqtr";
 
 timeTracker.initialize({
