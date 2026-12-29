@@ -68,9 +68,8 @@ inspect narration and loading state before issuing the next action.
 ## Together with the core bridge
 
 `window.nqtr` only covers NQTR. The narration an activity, commitment or quest starts is driven
-through the core `Game.testing` bridge, `window.pixiVN` (`getState()`, `continue()`,
-`selectChoice(i)`, `storage`, `errors`) — see the core `pixi-vn-testing` skill. A typical check:
-`goToRoom` → `getCurrentRoom()`/`getRoutine()` → `runActivity` → drive the dialogue with
+through the core `Game.testing` bridge, `window.pixiVN` — see the core `pixi-vn-testing` skill. A
+typical check: `goToRoom` → `getCurrentRoom()`/`getRoutine()` → `runActivity` → drive the dialogue with
 `window.pixiVN` until `getState()` shows no open label → read storage or the quest state.
 
 ## Related skills

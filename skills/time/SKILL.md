@@ -9,6 +9,9 @@ Official docs: [pixi-vn.com/nqtr/time](https://pixi-vn.com/nqtr/time). Index: [n
 
 `date` and `time` are deliberately generic numbers: `time` is the time of day and resets each time `date` increments. Time can mean hours, minutes or an era. Use `timeTracker` (import from `@drincs/nqtr`).
 
+If the project already has `src/content/time-data.ts`, `timeTracker.initialize` is called there: edit
+that file instead of adding a second call.
+
 ## Initialize (TypeScript, once at startup)
 
 ```ts title="main.ts"

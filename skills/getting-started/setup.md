@@ -1,13 +1,11 @@
 # NQTR project setup
 
-Part of the `nqtr` skill — read `SKILL.md` (the index) first. Projects created with
-`npm create pixi-vn@latest` already include NQTR wired up as described here (`createNqtrHandler`,
-`vitePluginNqtr`, `nqtr.d.ts`, the custom classes in `models/`); read this file only to add NQTR to
-an existing project or to change how it's configured.
+Part of the `nqtr` skill. Read `SKILL.md` first and inspect the project's existing setup. Adding the
+quest or time features to an official template is covered by the core `pixi-vn` skill (`setup.md`).
 
 ## Installation
 
-New project: use a template (`npm create pixi-vn@latest`); all templates already include NQTR. Existing project:
+To add NQTR to a project by hand:
 
 ```bash
 npm install @drincs/nqtr

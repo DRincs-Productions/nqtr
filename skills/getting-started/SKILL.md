@@ -9,13 +9,12 @@ Official docs: [pixi-vn.com/nqtr](https://pixi-vn.com/nqtr). Machine-readable in
 
 NQTR (Navigation Quest Time Routine) is an extension for `@drincs/pixi-vn` that adds navigation (rooms/locations/maps), a time system, activities, routines (character commitments) and quests.
 
-## Assume a project created with `npm create pixi-vn@latest`
+## Before wiring anything
 
-Every template already includes NQTR (`npm create pixi-vn@latest add quest-system` adds it to an
-existing template): `createNqtrHandler`, `vitePluginNqtr`, `nqtr.d.ts` and the custom classes in
-`models/` are in place, and the project usually ships its own `AGENTS.md`/README describing its
-folders — **read that first** and don't re-wire what's there. Read **`setup.md`** (in this skill folder)
-only to add NQTR to an existing project or change its configuration.
+This skill set covers only what NQTR adds. Creating a project, adding features to a template and
+everything else about the engine is in the core `pixi-vn` skill (see "Companion skill sets" below).
+Check the project's `AGENTS.md` and existing configuration first: NQTR may already be wired up. Read
+[`setup.md`](setup.md) only to set it up by hand or change its configuration.
 
 ## Rule: prefer ink when Pixi'VN is installed and configured
 
@@ -41,7 +40,7 @@ Use TypeScript only for what ink cannot express: defining/registering rooms, loc
 ### Companion skill sets
 
 - Core engine (`Game.init`, narration, canvas, characters, storage, saves, UI, ...): `npx skills@latest add DRincs-Productions/pixi-vn@latest --skill '*' -g -y` — entry point `pixi-vn`.
-- Ink language and Pixi'VN hashtag commands (canvas, sound, input, ...): `npx skills@latest add DRincs-Productions/pixi-vn-ink@latest --skill '*' -g -y` — entry point `pixi-vn-ink`.
+- Ink language and Pixi'VN hashtag commands (canvas, sound, input, ...): entry point `pixi-vn-ink`; the `pixi-vn` skill's "Companion packages" has the install command.
 
 Install all of them together when working on an ink project.
 
@@ -55,19 +54,15 @@ the project for `new RoomBaseModel`/`RegisteredRooms.add`:
    `nqtrActivityIds`, `nqtrCommitmentIds`, `nqtrLocationIds`, `nqtrMapIds`, `nqtrQuestIds` and
    `nqtrRoomIds` (plus `*Enum` objects) and narrows `RoomIdType`, `ActivityIdType`, ... so a wrong id is a
    type error. One file read gives you every id; `tsc` tells you if you used a wrong one.
-2. **The core Vite dev-server endpoints** — NQTR's plugin has no endpoints of its own, but the core
-   `vitePluginPixivn` exposes `GET /__pixi-vn/labels` and `GET /__pixi-vn/characters` (labels an
-   activity or quest stage jumps to, characters a commitment refers to), and with ink
-   `GET /__pixi-vn-ink/hashtag-commands` lists the registered NQTR hashtag commands with their
-   validation — see the core `pixi-vn` and `pixi-vn-ink` skills.
+2. **The core dev-server endpoints** — NQTR's plugin has none of its own. Use the ones documented in
+   the `pixi-vn` skill for the labels an activity or quest stage jumps to and the characters a
+   commitment refers to, and the `pixi-vn-ink` ones for the registered NQTR hashtag commands.
 3. **The running game** — `window.nqtr.getRooms()`, `getActivities()`, `getCommitments()`,
    `getQuests()` (next section) return every registered object, active or not.
 
 ## Play and inspect the running game: testing bridges
 
-Don't judge an NQTR change from the code alone: play it. In development two bridges are on `window`,
-and are meant for browser automation and AI agents (with the Chrome DevTools MCP server if available:
-`evaluate_script`, plus `take_screenshot` and `list_console_messages`):
+Play an NQTR change to check it. In development two bridges are on `window`:
 
 - **`window.nqtr`** — NQTR's own bridge (`testing.enable()` from `@drincs/nqtr`, which templates call
   in development; it isn't enabled automatically by the Vite plugin):
@@ -83,9 +78,8 @@ and are meant for browser automation and AI agents (with the Chrome DevTools MCP
 
   Unknown ids reject with an error. Returned objects can contain functions or cycles: read the fields
   you need (`.id`, `.name`, ...) instead of returning whole objects from `evaluate_script`.
-- **`window.pixiVN`** — the core `Game.testing` bridge: dialogue and choices of the label an activity or
-  quest started (`getState()`, `continue()`, `selectChoice(i)`), storage, errors. See the core
-  `pixi-vn-testing` skill.
+- **`window.pixiVN`** — the core `Game.testing` bridge, for the narration an activity or quest started.
+  See the core `pixi-vn-testing` skill.
 
 A typical check: `goToRoom` → `getCurrentRoom()`/`getRoutine()` to see who is there →
 `runActivity`/`runCommitment` → drive the resulting narration with `window.pixiVN` → read storage or
