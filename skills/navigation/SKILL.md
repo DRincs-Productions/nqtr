@@ -59,6 +59,20 @@ Import order: content files that reference each other must not form cycles; the 
 
 `RegisteredRooms.get(id)`, `RegisteredLocations.get(id)`, `RegisteredMaps.get(id)`; `.values()` returns all. `navigator.rooms/locations/maps` list the registered entities.
 
+## Asset priorities in the navigation UI
+
+For general screen-loading priorities and cache behavior, see **`pixi-vn-assets`** and its
+“Plan asset loading around a screen” section. Apply that model to NQTR's room, location and
+map relationships:
+
+| Screen | Highest priority | Normal priority | Low priority |
+| --- | --- | --- | --- |
+| Room navigation | Current room images and visible activity or routine icons | Other rooms in the current location | Current map background, to make opening the map faster |
+| Map | Displayed map background and its location icons | Other maps and the entrance room of each location on the displayed map | |
+
+Derive the map preloads from the map being displayed, which can differ from the player's
+current map while browsing. Use each location's entrance room as the destination preview.
+
 ## Navigate
 
 Set the current room; location and map update automatically. Do it at game start too.
